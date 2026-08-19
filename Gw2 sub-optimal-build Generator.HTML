@@ -13,6 +13,12 @@
             --text-main: #f0f0f5;
             --text-muted: #a0a0b0;
             --border-color: #333340;
+            --golem-metal: #5b6377;
+            --golem-metal-dark: #3a414e;
+            --golem-joint: #252a33;
+            --crystal-eye: #ffcc00;
+            --crystal-mouth: #00d2ff;
+            --crystal-limb: #00ffaa;
         }
 
         body {
@@ -77,13 +83,160 @@
             accent-color: var(--accent-color);
         }
 
+        /* Full CSS Servitor Golem Avatar Header */
+        .golem-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 5px;
+            margin-bottom: 10px;
+        }
+
+        .golem-body-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Head Structure (Half-circle dome top merging into rectangular base) */
+        .golem-head {
+            width: 56px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--golem-metal), var(--golem-metal-dark));
+            border: 2px solid #7d869c;
+            border-radius: 28px 28px 10px 10px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.25), 0 4px 8px rgba(0,0,0,0.4);
+            margin-bottom: 4px;
+            z-index: 2;
+        }
+
+        /* Main Torso Block */
+        .golem-torso {
+            width: 64px;
+            height: 52px;
+            background: linear-gradient(135deg, var(--golem-metal), var(--golem-metal-dark));
+            border: 2px solid #7d869c;
+            border-radius: 8px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 2px 6px rgba(255,255,255,0.15), 0 4px 10px rgba(0,0,0,0.5);
+            z-index: 2;
+        }
+
+        .torso-core-light {
+            width: 10px;
+            height: 10px;
+            background: #222;
+            border: 1px solid #111;
+            transform: rotate(45deg);
+        }
+
+        /* Long, Skinny Golem Arms */
+        .golem-arm {
+            width: 12px;
+            height: 48px;
+            background: linear-gradient(90deg, var(--golem-metal-dark), var(--golem-metal), var(--golem-metal-dark));
+            border: 1.5px solid #6c758a;
+            border-radius: 6px;
+            position: absolute;
+            top: 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .golem-arm.left {
+            left: -18px;
+            transform: rotate(8deg);
+        }
+
+        .golem-arm.right {
+            right: -18px;
+            transform: rotate(-8deg);
+        }
+
+        /* Long, Skinny Golem Legs */
+        .golem-legs {
+            display: flex;
+            gap: 16px;
+            margin-top: -3px;
+            z-index: 1;
+        }
+
+        .golem-leg {
+            width: 12px;
+            height: 32px;
+            background: linear-gradient(90deg, var(--golem-metal-dark), var(--golem-metal), var(--golem-metal-dark));
+            border: 1.5px solid #6c758a;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Diamond Crystals */
+        .crystal {
+            width: 10px;
+            height: 10px;
+            transform: rotate(45deg);
+            background: #222;
+            border: 1.5px solid #111;
+            transition: background 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .crystal-limb-mini {
+            width: 6px;
+            height: 6px;
+            transform: rotate(45deg);
+            background: var(--crystal-limb);
+            box-shadow: 0 0 6px var(--crystal-limb);
+            opacity: 0.8;
+        }
+
+        /* Flashing States triggered via JS classes */
+        .golem-container.thinking .crystal-top {
+            background: var(--crystal-eye);
+            box-shadow: 0 0 10px var(--crystal-eye), 0 0 20px var(--crystal-eye);
+            animation: flash-fast 0.1s infinite alternate;
+        }
+
+        .golem-container.talking .crystal-bottom {
+            background: var(--crystal-mouth);
+            box-shadow: 0 0 10px var(--crystal-mouth), 0 0 20px var(--crystal-mouth);
+            animation: flash-fast 0.15s infinite alternate;
+        }
+
+        .golem-container.thinking .golem-head {
+            animation: shake 0.1s infinite alternate;
+        }
+
+        @keyframes flash-fast {
+            0% { opacity: 0.4; transform: rotate(45deg) scale(0.9); }
+            100% { opacity: 1; transform: rotate(45deg) scale(1.25); }
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(-1px); }
+            100% { transform: translateX(1px); }
+        }
+
         h1 {
             color: var(--accent-color);
             text-align: center;
-            margin-top: 15px;
+            margin-top: 10px;
             text-transform: uppercase;
             letter-spacing: 2px;
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             text-shadow: 0 2px 4px rgba(0,0,0,0.5);
         }
 
@@ -184,8 +337,47 @@
     <!-- Top Right OBS Toggle Switch -->
     <label class="obs-toggle-container">
         <input type="checkbox" id="obs-mode-checkbox" onchange="toggleOBSMode()">
-        OBS Transparent Mode
+        OBS Browser Source Transparent Mode Checkbox for OBS use only inside OBS (Interaction)
     </label>
+<HR>
+
+    <!-- Detailed CSS Servitor Golem Avatar Header -->
+    <div id="golem-container" class="golem-container">
+        <!-- Head -->
+        <div class="golem-head">
+            <div class="crystal crystal-top"></div>
+        </div>
+
+        <!-- Body Group (Torso + Arms flanking) -->
+        <div class="golem-body-group">
+            <div class="golem-arm left">
+                <div class="crystal-limb-mini"></div>
+            </div>
+            
+            <div class="golem-torso">
+                <div class="torso-core-light"></div>
+            </div>
+
+            <div class="golem-arm right">
+                <div class="crystal-limb-mini"></div>
+            </div>
+        </div>
+
+        <!-- Mouth / Lower Face Crystal positioned under head/torso transition -->
+        <div style="margin-top:-32px; z-index:3; pointer-events:none;">
+            <div class="crystal crystal-bottom"></div>
+        </div>
+
+        <!-- Legs -->
+        <div class="golem-legs">
+            <div class="golem-leg">
+                <div class="crystal-limb-mini" style="opacity:0.5;"></div>
+            </div>
+            <div class="golem-leg">
+                <div class="crystal-limb-mini" style="opacity:0.5;"></div>
+            </div>
+        </div>
+    </div>
 
     <h1>The Sub-Optimal Life Choice & Build Generator</h1>
     
@@ -273,22 +465,34 @@
         osc.stop(audioCtx.currentTime + 0.06);
     }
 
-    // Old-school robotic voice function (DECtalk / early Windows style)
+    // Old-school robotic voice function with mouth crystal sync
     function speakRobotCompletion() {
         if ('speechSynthesis' in window) {
-            // Spacing letters/words slightly creates that distinct choppy synthesized cadence
-            let utterance = new SpeechSynthesisUtterance("Cooking complete. Sub-Optimal build ready.");
+            let utterance = new SpeechSynthesisUtterance("Cooking complete. New build ready.");
             
-            utterance.rate = 1.15; // Slightly rushed, mechanical pace
-            utterance.pitch = 0.4; // Low, flat, synthesized robotic drone pitch
+            utterance.rate = 1.15; 
+            utterance.pitch = 0.4; 
 
             let voices = window.speechSynthesis.getVoices();
-            // Look for standard generic or older Microsoft default voices (like Microsoft David, Zira, or default system synth)
             let robotVoice = voices.find(v => v.name.toLowerCase().includes('david') || v.name.toLowerCase().includes('zira') || v.name.toLowerCase().includes('microsoft') || v.name.toLowerCase().includes('english united states'));
             
             if (robotVoice) {
                 utterance.voice = robotVoice;
             }
+
+            const golemContainer = document.getElementById('golem-container');
+
+            utterance.onstart = () => {
+                golemContainer.classList.add('talking');
+            };
+
+            utterance.onend = () => {
+                golemContainer.classList.remove('talking');
+            };
+
+            utterance.onerror = () => {
+                golemContainer.classList.remove('talking');
+            };
 
             window.speechSynthesis.speak(utterance);
         }
@@ -351,6 +555,10 @@
         const spinBtn = document.getElementById('spin-btn');
         spinBtn.disabled = true;
         const statusEl = document.getElementById('status-text');
+        const golemContainer = document.getElementById('golem-container');
+
+        // Light up top eye crystal & slight shake for "thinking/computing"
+        golemContainer.classList.add('thinking');
 
         const profKeys = Object.keys(gameData);
         const chosenProfKey = getRandomItem(profKeys);
@@ -377,6 +585,9 @@
 
         setTimeout(() => {
             clearInterval(scrambleInterval);
+
+            // Turn off thinking state when calculation finishes
+            golemContainer.classList.remove('thinking');
 
             let shuffledCore = [...profObj.core].sort(() => 0.5 - Math.random());
             let spec1 = shuffledCore[0];
@@ -406,7 +617,7 @@
             statusEl.innerText = `Challenge generated for ${chosenProfKey}! Go put it together.`;
             spinBtn.disabled = false;
 
-            // Trigger the DECtalk-style low, flat robotic voice announcement
+            // Trigger robotic voice (which fires the mouth crystal animation)
             speakRobotCompletion();
 
         }, 1200);
