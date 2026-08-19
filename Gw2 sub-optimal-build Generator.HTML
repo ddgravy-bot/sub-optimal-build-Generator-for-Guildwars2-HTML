@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Sub-Optimal Life Choice & Build Generator</title>
+    <style>
+        :root {
+            --bg-color: #121214;
+            --panel-bg: #1e1e24;
+            --accent-color: #c79c2e; /* GW2 Gold */
+            --accent-hover: #e0b034;
+            --text-main: #f0f0f5;
+            --text-muted: #a0a0b0;
+            --border-color: #333340;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease;
+        }
+
+        body.obs-mode {
+            background-color: transparent !important;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--panel-bg);
+            border: 2px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+            box-sizing: border-box;
+            position: relative;
+            transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        body.obs-mode .container {
+            background: rgba(30, 30, 36, 0.85);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        /* OBS Toggle Switch Container in Top Right Corner */
+        .obs-toggle-container {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+            z-index: 10;
+        }
+
+        .obs-toggle-container input {
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent-color);
+        }
+
+        h1 {
+            color: var(--accent-color);
+            text-align: center;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.6rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .status {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .slot-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .slot-box {
+            background: #15151a;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        body.obs-mode .slot-box {
+            background: rgba(21, 21, 26, 0.9);
+        }
+
+        .slot-label {
+            font-weight: bold;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .slot-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text-main);
+            text-align: right;
+        }
+
+        .rolling {
+            color: var(--accent-color) !important;
+            animation: pulse 0.2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        .btn-container {
+            text-align: center;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: #121214;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background-color: #444;
+            color: #777;
+            cursor: not-allowed;
+        }
+
+        .trait-details {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Top Right OBS Toggle Switch -->
+    <label class="obs-toggle-container">
+        <input type="checkbox" id="obs-mode-checkbox" onchange="toggleOBSMode()">
+        OBS Transparent Mode
+    </label>
+
+    <h1>The Sub-Optimal Life Choice & Build Generator</h1>
+    
+    <div id="status-text" class="status">Ready! Hit the button to roll your challenge build.</div>
+
+    <div class="slot-grid">
+        <div class="slot-box">
+            <span class="slot-label">Profession</span>
+            <span id="slot-profession" class="slot-value">-</span>
+        </div>
+        <div class="slot-box">
+            <span class="slot-label">Specialization 1</span>
+            <div>
+                <span id="slot-spec1" class="slot-value">-</span>
+                <div id="traits-spec1" class="trait-details"></div>
+            </div>
+        </div>
+        <div class="slot-box">
+            <span class="slot-label">Specialization 2</span>
+            <div>
+                <span id="slot-spec2" class="slot-value">-</span>
+                <div id="traits-spec2" class="trait-details"></div>
+            </div>
+        </div>
+        <div class="slot-box">
+            <span class="slot-label">Specialization 3 (Elite / Flexible)</span>
+            <div>
+                <span id="slot-spec3" class="slot-value">-</span>
+                <div id="traits-spec3" class="trait-details"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="btn-container">
+        <button id="spin-btn" onclick="spinBuild()">Spin Build!</button>
+    </div>
+</div>
+
+<script>
+    // Load preference from localStorage immediately on page start
+    (function() {
+        const savedMode = localStorage.getItem('gw2_obs_mode');
+        if (savedMode === 'true') {
+            document.body.classList.add('obs-mode');
+            document.getElementById('obs-mode-checkbox').checked = true;
+        }
+    })();
+
+    function toggleOBSMode() {
+        const checkbox = document.getElementById('obs-mode-checkbox');
+        if (checkbox.checked) {
+            document.body.classList.add('obs-mode');
+            localStorage.setItem('gw2_obs_mode', 'true');
+        } else {
+            document.body.classList.remove('obs-mode');
+            localStorage.setItem('gw2_obs_mode', 'false');
+        }
+    }
+
+    // Web Audio API setup for synthetic 8-bit computer beeps
+    let audioCtx = null;
+
+    function playRetroBeep() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+
+        let osc = audioCtx.createOscillator();
+        let gainNode = audioCtx.createGain();
+
+        let freqs = [300, 450, 600, 800, 1100, 1400];
+        osc.type = 'square';
+        osc.frequency.value = freqs[Math.floor(Math.random() * freqs.length)];
+
+        gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.06);
+    }
+
+    // Old-school robotic voice function (DECtalk / early Windows style)
+    function speakRobotCompletion() {
+        if ('speechSynthesis' in window) {
+            // Spacing letters/words slightly creates that distinct choppy synthesized cadence
+            let utterance = new SpeechSynthesisUtterance("Cooking complete. Sub-Optimal build ready.");
+            
+            utterance.rate = 1.15; // Slightly rushed, mechanical pace
+            utterance.pitch = 0.4; // Low, flat, synthesized robotic drone pitch
+
+            let voices = window.speechSynthesis.getVoices();
+            // Look for standard generic or older Microsoft default voices (like Microsoft David, Zira, or default system synth)
+            let robotVoice = voices.find(v => v.name.toLowerCase().includes('david') || v.name.toLowerCase().includes('zira') || v.name.toLowerCase().includes('microsoft') || v.name.toLowerCase().includes('english united states'));
+            
+            if (robotVoice) {
+                utterance.voice = robotVoice;
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {
+            window.speechSynthesis.getVoices();
+        };
+    }
+
+    const gameData = {
+        Guardian: {
+            core: ["Zeal", "Radiance", "Valor", "Honor", "Virtues"],
+            elite: ["Dragonhunter", "Firebrand", "Willbender", "Luminary"]
+        },
+        Warrior: {
+            core: ["Strength", "Arms", "Defense", "Tactics", "Discipline"],
+            elite: ["Berserker", "Spellbreaker", "Bladesworn", "Paragon"]
+        },
+        Revenant: {
+            core: ["Devastation", "Corruption", "Retribution", "Salvation", "Invocation"],
+            elite: ["Herald", "Renegade", "Vindicator", "Conduit"]
+        },
+        Engineer: {
+            core: ["Explosives", "Firearms", "Inventions", "Alchemy", "Tools"],
+            elite: ["Scrapper", "Holosmith", "Mechanist", "Amalgam"]
+        },
+        Ranger: {
+            core: ["Marksmanship", "Skirmishing", "Wilderness Survival", "Nature Magic", "Beastmastery"],
+            elite: ["Druid", "Soulbeast", "Untamed", "Galeshot"]
+        },
+        Thief: {
+            core: ["Deadly Arts", "Critical Strikes", "Shadow Arts", "Acrobatics", "Trickery"],
+            elite: ["Daredevil", "Deadeye", "Specter", "Antiquary"]
+        },
+        Elementalist: {
+            core: ["Fire", "Air", "Earth", "Water", "Arcane"],
+            elite: ["Tempest", "Weaver", "Catalyst", "Evoker"]
+        },
+        Mesmer: {
+            core: ["Domination", "Dueling", "Chaos", "Inspiration", "Illusion"],
+            elite: ["Chrono", "Mirage", "Virtuoso", "Troubadour"]
+        },
+        Necromancer: {
+            core: ["Spite", "Curses", "Death Magic", "Blood Magic", "Soul Reaping"],
+            elite: ["Reaper", "Scourge", "Harbinger", "Ritualist"]
+        }
+    };
+
+    function getRandomItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function getRandomTraitChoice() {
+        return Math.floor(Math.random() * 3) + 1;
+    }
+
+    function spinBuild() {
+        const spinBtn = document.getElementById('spin-btn');
+        spinBtn.disabled = true;
+        const statusEl = document.getElementById('status-text');
+
+        const profKeys = Object.keys(gameData);
+        const chosenProfKey = getRandomItem(profKeys);
+        const profObj = gameData[chosenProfKey];
+
+        const profEl = document.getElementById('slot-profession');
+        const spec1El = document.getElementById('slot-spec1');
+        const spec2El = document.getElementById('slot-spec2');
+        const spec3El = document.getElementById('slot-spec3');
+        const t1El = document.getElementById('traits-spec1');
+        const t2El = document.getElementById('traits-spec2');
+        const t3El = document.getElementById('traits-spec3');
+
+        [profEl, spec1El, spec2El, spec3El].forEach(el => el.classList.add('rolling'));
+        [t1El, t2El, t3El].forEach(el => el.innerText = "");
+
+        let scrambleInterval = setInterval(() => {
+            profEl.innerText = getRandomItem(profKeys);
+            spec1El.innerText = "Rolling...";
+            spec2El.innerText = "Rolling...";
+            spec3El.innerText = "Rolling...";
+            playRetroBeep();
+        }, 80);
+
+        setTimeout(() => {
+            clearInterval(scrambleInterval);
+
+            let shuffledCore = [...profObj.core].sort(() => 0.5 - Math.random());
+            let spec1 = shuffledCore[0];
+            let spec2 = shuffledCore[1];
+
+            let leftoverCores = shuffledCore.slice(2);
+            let slot3Pool = [...leftoverCores, ...profObj.elite];
+            let spec3 = getRandomItem(slot3Pool);
+
+            [profEl, spec1El, spec2El, spec3El].forEach(el => el.classList.remove('rolling'));
+
+            profEl.innerText = chosenProfKey;
+            spec1El.innerText = spec1 + " (Core)";
+            spec2El.innerText = spec2 + " (Core)";
+            
+            let isElite3 = profObj.elite.includes(spec3);
+            spec3El.innerText = spec3 + (isElite3 ? " (Elite)" : " (Core)");
+
+            const traitElements = [t1El, t2El, t3El];
+            traitElements.forEach(el => {
+                let tAdept = getRandomTraitChoice();
+                let tMaster = getRandomTraitChoice();
+                let tGM = getRandomTraitChoice();
+                el.innerHTML = `Traits — Adept: <span style="color:var(--text-main)">[${tAdept}]</span> | Master: <span style="color:var(--text-main)">[${tMaster}]</span> | Grandmaster: <span style="color:var(--text-main)">[${tGM}]</span>`;
+            });
+
+            statusEl.innerText = `Challenge generated for ${chosenProfKey}! Go put it together.`;
+            spinBtn.disabled = false;
+
+            // Trigger the DECtalk-style low, flat robotic voice announcement
+            speakRobotCompletion();
+
+        }, 1200);
+    }
+</script>
+
+</body>
+</html>
